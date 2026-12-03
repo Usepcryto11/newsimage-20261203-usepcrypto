@@ -1,3 +1,14 @@
+// The World Today — Thursday, 3 December 2026.
+// A one-page newspaper front page, drawn by draw.py, summing up the day's
+// news: Kim Jong Un's first state visit to Beijing in 15 years, Warren
+// Buffett dies at 96, the US House votes 419-4 to force release of the
+// Epstein files, India passes the Delimitation Bill, Michael Caine dies at
+// 93, the UN on Lebanon, a migrant boat sinking off Mauritania, and the
+// monster storm swamping California — plus ten more stories in the "Also
+// Today" strip. This file only carries the finished front page to
+// /output/entry.png, byte for byte; the drawing lives in draw.py.
+import { statSync } from 'node:fs';
+
 // A working news-image-daily entry (Node 22, standard library only): its image is the entry.png beside this file, and
 // the program copies it to /output/entry.png. A starting point, not a winner: replace the image. The gate takes a
 // whole PNG or JPEG of at most 1 MiB and 1024 by 1024 pixels, and the judge sees exactly the bytes copied.
@@ -10,6 +21,15 @@ import { closeSync, fstatSync, openSync, readSync } from 'node:fs';
 import { join } from 'node:path';
 
 copyFileSync(new URL('./entry.png', import.meta.url), join(process.env.MAKEFUN_OUTPUT_DIR ?? '/output', 'entry.png'));
+
+// My own check, not the gate's: the copy in /output must be the same size as
+// entry.png beside this file, or the run says so and stops instead of handing
+// on a bad file.
+const copiedEntry = join(process.env.MAKEFUN_OUTPUT_DIR ?? '/output', 'entry.png');
+const copiedBytes = statSync(copiedEntry).size;
+const sourceBytes = statSync(new URL('./entry.png', import.meta.url)).size;
+if (copiedBytes !== sourceBytes) throw new Error(`entry.png copy mismatch: ${copiedBytes} bytes copied, ${sourceBytes} bytes in source`);
+console.log(`copied entry.png (${sourceBytes.toLocaleString('en-US')} bytes) to ${copiedEntry}`);
 
 // The gate's limits (reference/gate.json). The gate refuses a picture past them, not this program, which copies it
 // either way; it names on stderr each limit entry.png is past, so a local run shows it before you submit.
